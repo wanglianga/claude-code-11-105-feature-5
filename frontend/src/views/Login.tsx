@@ -5,6 +5,7 @@ import { Notice, useNotice } from "../components";
 const DEMO_ACCOUNTS = [
   { code: "SEC", role: "秘书", name: "闻岚" },
   { code: "AUD", role: "计票复核", name: "纪明" },
+  { code: "OP", role: "认购办理员", name: "欧阳" },
   { code: "A", role: "股东", name: "甲安（100 份 ordinary）" },
   { code: "B", role: "股东", name: "乙方（40 份 ordinary）" },
   { code: "C", role: "股东", name: "丙辰（80 份 ordinary）" },
@@ -47,7 +48,7 @@ export default function Login() {
         </div>
         <Notice error={error} />
         <div className="accounts">
-          测试账号：<code>SEC / AUD / A / B / C / D / E / P / Q</code>，口令均为
+          测试账号：<code>SEC / AUD / OP / A / B / C / D / E / P / Q</code>，口令均为
           <code> demo123</code>
         </div>
       </div>

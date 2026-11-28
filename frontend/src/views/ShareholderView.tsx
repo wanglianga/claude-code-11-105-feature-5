@@ -12,6 +12,7 @@ import {
   TallyPanel,
   useNotice,
 } from "../components";
+import ShareholderSubscriptions from "./ShareholderSubscriptions";
 import type {
   Ballot,
   Credential,
@@ -24,6 +25,26 @@ import type {
 } from "../types";
 
 export default function ShareholderView() {
+  const [tab, setTab] = useState<"meeting" | "subscriptions">("meeting");
+  return (
+    <div>
+      <div className="pill-row">
+        <button className={tab === "meeting" ? "active" : ""} onClick={() => setTab("meeting")}>
+          会议表决
+        </button>
+        <button
+          className={tab === "subscriptions" ? "active" : ""}
+          onClick={() => setTab("subscriptions")}
+        >
+          增发认购（虚构）
+        </button>
+      </div>
+      {tab === "subscriptions" ? <ShareholderSubscriptions /> : <MeetingPanel />}
+    </div>
+  );
+}
+
+function MeetingPanel() {
   const { person } = useAuth();
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [pid, setPid] = useState<number | null>(null);

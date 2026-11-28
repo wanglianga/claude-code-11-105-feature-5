@@ -26,7 +26,12 @@ require_shareholder = require_roles(PersonRole.shareholder)
 require_proxy = require_roles(PersonRole.proxy)
 require_secretary = require_roles(PersonRole.secretary)
 require_auditor = require_roles(PersonRole.auditor)
+require_handler = require_roles(PersonRole.handler)
 require_secretary_or_auditor = require_roles(PersonRole.secretary, PersonRole.auditor)
+# 认购办理只读视图：办理员/秘书/复核可看全局看板；秘书没有任何认购写接口
+require_subscription_staff = require_roles(
+    PersonRole.handler, PersonRole.secretary, PersonRole.auditor
+)
 
 
 def db_session() -> Session:  # pragma: no cover - 便于路由内统一引用

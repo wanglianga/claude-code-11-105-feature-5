@@ -8,7 +8,13 @@ export const CHOICE_LABEL: Record<string, string> = {
   abstain: "弃权",
 };
 
-export function StatusBadge({ value }: { value: string }) {
+export function StatusBadge({
+  value,
+  override,
+}: {
+  value: string;
+  override?: Record<string, string>;
+}) {
   const map: Record<string, string> = {
     open: "开放中",
     sealed: "已封存",
@@ -21,6 +27,22 @@ export function StatusBadge({ value }: { value: string }) {
     withdrawn: "已退出",
     late_rejected: "晚到拒收",
     resolved: "已答复",
+    // 增发认购
+    collecting: "收申请中",
+    allocated: "已分配",
+    closed: "已关闭",
+    submitted: "预缴待核实",
+    valid: "有效申请",
+    expired: "本轮失效",
+    pending_payment: "待缴款",
+    registered: "已登记",
+    reclaimed: "已回收",
+    cancelled: "已取消",
+    reported: "已报送待核实",
+    verified: "已核实",
+    receipt_confirmed: "回执已确认",
+    receipt_lost: "回执丢失",
+    ...override,
   };
   return <span className={`badge ${value}`}>{map[value] ?? value}</span>;
 }

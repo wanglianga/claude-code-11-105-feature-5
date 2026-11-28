@@ -262,3 +262,89 @@ class AvailableShareOut(BaseModel):
     proxy_available_breakdown: list[dict]
     self_used: int
     proxy_used_breakdown: list[dict]
+
+
+# ---------- 增发认购（虚构） ----------
+class PlanOut(BaseModel):
+    id: int
+    code: str
+    title: str
+    detail: str
+    mode: str
+    total_shares: int
+    price_per_share: int
+    status: str
+    approved_ref: str
+    pay_window_seconds: int
+    registration_expected_by: datetime | None
+    created_at: datetime
+    withdrawn_at: datetime | None
+    withdraw_reason: str | None
+
+    model_config = {"from_attributes": True}
+
+
+class RoundOut(BaseModel):
+    id: int
+    plan_id: int
+    round_no: int
+    status: str
+    available_shares: int
+    rule_text: str
+    pay_deadline: datetime | None
+    created_at: datetime
+    allocated_at: datetime | None
+
+    model_config = {"from_attributes": True}
+
+
+class ApplicationCreateIn(BaseModel):
+    plan_id: int
+    requested_shares: int = Field(gt=0)
+    declared_cap: int = Field(gt=0, description="本人申报的明确上限（份），首次申报后固定")
+
+
+class PaymentCreateIn(BaseModel):
+    allocation_id: int
+    amount: int = Field(gt=0, description="本次缴款（元，整数）")
+
+
+class VerifyCollectionIn(BaseModel):
+    collection_id: int
+
+
+class AllocateIn(BaseModel):
+    round_id: int
+
+
+class OpenRoundIn(BaseModel):
+    plan_id: int
+
+
+class ReclaimIn(BaseModel):
+    round_id: int
+
+
+class PayDeadlineIn(BaseModel):
+    round_id: int
+    new_deadline: datetime = Field(description="ISO8601，带时区（演示用途）")
+
+
+class RegistrationExpectedIn(BaseModel):
+    plan_id: int
+    new_expected: datetime = Field(description="ISO8601，带时区（演示用途）")
+
+
+class WithdrawIn(BaseModel):
+    plan_id: int
+    reason: str = Field(min_length=1, max_length=255)
+
+
+class RefundActionIn(BaseModel):
+    refund_id: int
+
+
+class RegisterReceiptIn(BaseModel):
+    allocation_id: int
+    receipt_no: str = Field(min_length=1, max_length=64)
+    note: str = ""

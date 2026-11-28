@@ -4,12 +4,14 @@ import ShareholderView from "./views/ShareholderView";
 import ProxyView from "./views/ProxyView";
 import SecretaryView from "./views/SecretaryView";
 import AuditorView from "./views/AuditorView";
+import HandlerView from "./views/HandlerView";
 
 const ROLE_LABEL: Record<string, string> = {
   shareholder: "股东端",
   proxy: "代理端",
   secretary: "秘书台",
   auditor: "计票复核端",
+  handler: "认购办理台",
 };
 
 export default function App() {
@@ -20,9 +22,10 @@ export default function App() {
     <div className="layout">
       <div className="topbar">
         <div>
-          <h1>股东会议案表决（虚构演示）</h1>
+          <h1>股东会议案表决与增发认购（虚构演示）</h1>
           <div className="sub">
-            登记日名册固定 · 按份额防双花 · 预签凭据/在线核验双路 · 截止封存后仅复核
+            登记日名册固定 · 按份额防双花 · 预签凭据/在线核验双路 · 截止封存后仅复核 ·
+            增发认购：申请/配额/缴款核实/登记回执分段管理
           </div>
         </div>
         <div className="identity">
@@ -41,6 +44,7 @@ export default function App() {
       {person.role === "proxy" && <ProxyView />}
       {person.role === "secretary" && <SecretaryView />}
       {person.role === "auditor" && <AuditorView />}
+      {person.role === "handler" && <HandlerView />}
     </div>
   );
 }

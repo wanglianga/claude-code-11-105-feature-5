@@ -1,17 +1,24 @@
 import type {
   Ballot,
+  BoardData,
   Choice,
   Credential,
   Delegation,
   Denial,
+  FundsOverview,
   LedgerRow,
+  MySubscriptions,
   Note,
   Person,
+  PlanDetail,
   Proposal,
   Recusal,
   RegisterEntry,
   ReviewCase,
+  RosterEntry,
   ShareView,
+  SubscriptionPlan,
+  SubscriptionRound,
   TallySnapshot,
   TallyVersion,
 } from "./types";
@@ -139,4 +146,79 @@ export const api = {
     request<LedgerRow[]>("GET", `/api/audit/ledger?proposal_id=${proposal_id}`),
   auditDenials: (proposal_id?: number) =>
     request<Denial[]>("GET", `/api/audit/denials${proposal_id ? `?proposal_id=${proposal_id}` : ""}`),
+
+  // ---------- 增发认购（虚构） ----------
+  subPlans: () => request<SubscriptionPlan[]>("GET", "/api/subscriptions/plans"),
+  subPlanDetail: (id: number) => request<PlanDetail>("GET", `/api/subscriptions/plans/${id}`),
+  subRoster: (id: number) => request<RosterEntry[]>("GET", `/api/subscriptions/plans/${id}/roster`),
+  subFunds: (id: number) => request<FundsOverview>("GET", `/api/subscriptions/plans/${id}/funds`),
+  subBoard: (id: number) => request<BoardData>("GET", `/api/subscriptions/plans/${id}/board`),
+  subMy: () => request<MySubscriptions>("GET", "/api/subscriptions/my"),
+  subApply: (plan_id: number, requested_shares: number, declared_cap: number) =>
+    request<{ id: number; status: string }>("POST", "/api/subscriptions/applications", {
+      plan_id,
+      requested_shares,
+      declared_cap,
+    }),
+  subPay: (allocation_id: number, amount: number) =>
+    request<{ id: number; status: string; reference: string }>(
+      "POST",
+      "/api/subscriptions/payments",
+      { allocation_id, amount },
+    ),
+  subVerifyCollection: (collection_id: number) =>
+    request<{ id: number; status: string }>("POST", "/api/subscriptions/handler/verify-collection", {
+      collection_id,
+    }),
+  subAllocate: (round_id: number) =>
+    request<{ round_id: number; status: string }>("POST", "/api/subscriptions/handler/allocate", {
+      round_id,
+    }),
+  subOpenRound: (plan_id: number) =>
+    request<SubscriptionRound>("POST", "/api/subscriptions/handler/open-round", { plan_id }),
+  subReclaim: (round_id: number) =>
+    request<{ reclaimed: Array<{ allocation_id: number; shares: number }> }>(
+      "POST",
+      "/api/subscriptions/handler/reclaim",
+      { round_id },
+    ),
+  subPayDeadline: (round_id: number, new_deadline: string) =>
+    request<{ round_id: number; pay_deadline: string }>(
+      "POST",
+      "/api/subscriptions/handler/pay-deadline",
+      { round_id, new_deadline },
+    ),
+  subRegistrationExpected: (plan_id: number, new_expected: string) =>
+    request<{ plan_id: number; registration_expected_by: string }>(
+      "POST",
+      "/api/subscriptions/handler/registration-expected",
+      { plan_id, new_expected },
+    ),
+  subWithdraw: (plan_id: number, reason: string) =>
+    request<{ plan_id: number; status: string }>("POST", "/api/subscriptions/handler/withdraw", {
+      plan_id,
+      reason,
+    }),
+  subRefundIssue: (refund_id: number) =>
+    request<{ id: number; status: string }>("POST", "/api/subscriptions/handler/refunds/issue", {
+      refund_id,
+    }),
+  subRefundConfirm: (refund_id: number) =>
+    request<{ id: number; status: string }>(
+      "POST",
+      "/api/subscriptions/handler/refunds/confirm-receipt",
+      { refund_id },
+    ),
+  subRefundLost: (refund_id: number) =>
+    request<{ id: number; status: string }>(
+      "POST",
+      "/api/subscriptions/handler/refunds/mark-lost",
+      { refund_id },
+    ),
+  subRegister: (allocation_id: number, receipt_no: string, note = "") =>
+    request<{ id: number; receipt_no: string; shares: number; late: boolean }>(
+      "POST",
+      "/api/subscriptions/handler/register",
+      { allocation_id, receipt_no, note },
+    ),
 };

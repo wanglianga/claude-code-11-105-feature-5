@@ -1,4 +1,4 @@
-export type Role = "shareholder" | "proxy" | "secretary" | "auditor";
+export type Role = "shareholder" | "proxy" | "secretary" | "auditor" | "handler";
 
 export interface Person {
   id: number;
@@ -166,4 +166,232 @@ export interface LedgerRow {
   shareholder_id: number;
   shareholder_code: string;
   used_shares: number;
+}
+
+// ---------- 增发认购（虚构） ----------
+export type PlanMode = "prepay" | "pay_after";
+
+export interface PlanTotals {
+  total_shares: number;
+  pending_payment: number;
+  confirmed: number;
+  registered: number;
+  reclaimed: number;
+  cancelled: number;
+  remaining: number;
+}
+
+export interface SubscriptionPlan {
+  id: number;
+  code: string;
+  title: string;
+  detail: string;
+  mode: PlanMode;
+  total_shares: number;
+  price_per_share: number;
+  status: "open" | "withdrawn" | "closed";
+  approved_ref: string;
+  pay_window_seconds: number;
+  registration_expected_by?: string | null;
+  created_at: string;
+  withdrawn_at?: string | null;
+  withdraw_reason?: string | null;
+  totals: PlanTotals;
+}
+
+export interface SubscriptionRound {
+  id: number;
+  plan_id: number;
+  round_no: number;
+  status: "collecting" | "allocated" | "closed";
+  available_shares: number;
+  rule_text: string;
+  pay_deadline?: string | null;
+  created_at: string;
+  allocated_at?: string | null;
+}
+
+export interface FundsOverview {
+  plan_id: number;
+  plan_code: string;
+  currency: string;
+  verified_collections: number;
+  reported_collections: number;
+  voided_collections: number;
+  confirmed_net: number;
+  refunds_total: number;
+  refunds_by_status: Record<string, number>;
+  escrow_pending: number;
+  conservation_lhs: number;
+  conservation_rhs: number;
+  balanced: boolean;
+  note: string;
+}
+
+export interface PlanDetail {
+  plan: SubscriptionPlan;
+  rounds: SubscriptionRound[];
+  funds: FundsOverview;
+}
+
+export interface RosterEntry {
+  person_id: number;
+  code: string;
+  name: string;
+  note: string;
+}
+
+export interface AllocationTraceRow {
+  application_id: number;
+  person_id: number;
+  requested: number;
+  exact: string;
+  base: number;
+  remainder: string;
+  remainder_boost?: boolean;
+  allocated: number;
+}
+
+export interface BoardRound extends SubscriptionRound {
+  allocation_trace?: { rule: string; available_shares: number; applications: AllocationTraceRow[] } | null;
+}
+
+export interface BoardApplication {
+  id: number;
+  round_no: number;
+  shareholder: string;
+  requested_shares: number;
+  declared_cap: number;
+  status: string;
+  created_at: string;
+}
+
+export interface BoardAllocation {
+  id: number;
+  round_no: number;
+  shareholder: string;
+  shares: number;
+  amount_due: number;
+  paid_verified: number;
+  status: string;
+  created_at: string;
+}
+
+export interface BoardCollection {
+  id: number;
+  shareholder: string;
+  purpose: "prepay" | "payment";
+  amount: number;
+  status: string;
+  reference: string;
+  application_id?: number | null;
+  allocation_id?: number | null;
+  note: string;
+  created_at: string;
+}
+
+export interface BoardRefund {
+  id: number;
+  shareholder: string;
+  amount: number;
+  reason: string;
+  status: string;
+  reference?: string | null;
+  note: string;
+  created_at: string;
+}
+
+export interface BoardReceipt {
+  id: number;
+  allocation_id: number;
+  receipt_no: string;
+  shares: number;
+  late: boolean;
+  note: string;
+  received_at: string;
+}
+
+export interface BoardHolding {
+  id: number;
+  shareholder: string;
+  shares: number;
+  allocation_id: number;
+  receipt_id: number;
+  registered_at: string;
+}
+
+export interface BoardData {
+  rounds: BoardRound[];
+  applications: BoardApplication[];
+  allocations: BoardAllocation[];
+  collections: BoardCollection[];
+  refunds: BoardRefund[];
+  receipts: BoardReceipt[];
+  holdings: BoardHolding[];
+}
+
+export interface MyApplication {
+  id: number;
+  plan_id: number;
+  plan_code: string;
+  round_no: number;
+  requested_shares: number;
+  declared_cap: number;
+  status: string;
+  next_step: string;
+  created_at: string;
+}
+
+export interface MyAllocation {
+  id: number;
+  plan_id: number;
+  plan_code: string;
+  round_no: number;
+  shares: number;
+  amount_due: number;
+  paid_verified: number;
+  status: string;
+  pay_deadline?: string | null;
+  next_step: string;
+  created_at: string;
+}
+
+export interface MyCollection {
+  id: number;
+  plan_code: string;
+  purpose: "prepay" | "payment";
+  amount: number;
+  status: string;
+  reference: string;
+  note: string;
+  created_at: string;
+}
+
+export interface MyRefund {
+  id: number;
+  plan_code: string;
+  amount: number;
+  reason: string;
+  status: string;
+  reference?: string | null;
+  note: string;
+  next_step: string;
+  created_at: string;
+}
+
+export interface MyHolding {
+  id: number;
+  plan_code: string;
+  shares: number;
+  receipt_no: string;
+  late: boolean;
+  registered_at: string;
+}
+
+export interface MySubscriptions {
+  applications: MyApplication[];
+  allocations: MyAllocation[];
+  collections: MyCollection[];
+  refunds: MyRefund[];
+  holdings: MyHolding[];
 }

@@ -65,6 +65,16 @@ body {
 }
 .badge.issued, .badge.active { background: var(--primary-soft); color: var(--primary); }
 .badge.resolved { background: var(--violet-soft); color: var(--violet); }
+/* 增发认购状态 */
+.badge.collecting, .badge.valid { background: var(--green-soft); color: var(--green); }
+.badge.allocated, .badge.registered, .badge.verified, .badge.receipt_confirmed {
+  background: var(--primary-soft); color: var(--primary);
+}
+.badge.submitted, .badge.pending_payment, .badge.reported { background: var(--amber-soft); color: var(--amber); }
+.badge.expired, .badge.reclaimed, .badge.cancelled, .badge.receipt_lost {
+  background: var(--red-soft); color: var(--red);
+}
+.badge.closed { background: #eef1f6; color: var(--muted); }
 
 button {
   font: inherit; padding: 7px 14px; border-radius: 8px;

@@ -10,7 +10,18 @@ import {
   TallyPanel,
   useNotice,
 } from "../components";
-import type { Ballot, Denial, LedgerRow, Proposal, ReviewCase, TallySnapshot, TallyVersion } from "../types";
+import { FundsCard } from "./HandlerView";
+import type {
+  Ballot,
+  Denial,
+  FundsOverview,
+  LedgerRow,
+  Proposal,
+  ReviewCase,
+  SubscriptionPlan,
+  TallySnapshot,
+  TallyVersion,
+} from "../types";
 
 export default function AuditorView() {
   const [proposals, setProposals] = useState<Proposal[]>([]);
@@ -161,7 +172,55 @@ export default function AuditorView() {
       </Card>
 
       <ReviewCases cases={reviews} onChange={() => notice.run(refresh)} notice={notice} />
+
+      <SubscriptionFundsAudit />
     </div>
+  );
+}
+
+function SubscriptionFundsAudit() {
+  const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
+  const [fundsMap, setFundsMap] = useState<Record<number, FundsOverview>>({});
+  useEffect(() => {
+    const load = async () => {
+      const rows = await api.subPlans().catch(() => [] as SubscriptionPlan[]);
+      setPlans(rows);
+      const entries = await Promise.all(
+        rows.map(async (p) => [p.id, await api.subFunds(p.id).catch(() => null)] as const),
+      );
+      setFundsMap(Object.fromEntries(entries.filter(([, f]) => f) ) as Record<number, FundsOverview>);
+    };
+    load();
+    const t = setInterval(load, 8000);
+    return () => clearInterval(t);
+  }, []);
+  if (plans.length === 0) return null;
+  return (
+    <Card title="增发认购资金核验（只读：已核实收款 = 认购净额 + 退款含未知 + 在途待决）">
+      {plans.map((p) => {
+        const f = fundsMap[p.id];
+        if (!f) return null;
+        return (
+          <div key={p.id} className="note-item">
+            <div className="t">
+              {p.code} · {p.mode === "prepay" ? "预缴退差" : "先配后缴"} ·{" "}
+              <StatusBadge value={p.status} />
+            </div>
+            <div>
+              已核实收款 {f.verified_collections} 元 = 认购净额 {f.confirmed_net} + 退款{" "}
+              {f.refunds_total}（含回执丢失未知 {f.refunds_by_status.receipt_lost ?? 0}）+ 在途待决{" "}
+              {f.escrow_pending}；
+              <strong style={{ color: f.balanced ? "var(--green)" : "var(--red)" }}>
+                {f.balanced ? " 守恒 ✓" : " 不守恒 ✗"}
+              </strong>
+              <span className="muted">
+                （未核实报送 {f.reported_collections}、已作废 {f.voided_collections} 不入口径）
+              </span>
+            </div>
+          </div>
+        );
+      })}
+    </Card>
   );
 }
 
